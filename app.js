@@ -7,12 +7,12 @@ let loadingTracks=false,randomMix=true;
 let streak=0, correctTotal=0, songTotal=0;
 const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
 
-function animateUpdate(element,keyframes){
+function animateUpdate(element,keyframes,duration=240){
   if(reducedMotion.matches)return;
   element.getAnimations().forEach(animation=>{
     if(animation.id==='game-update')animation.cancel();
   });
-  element.animate(keyframes,{id:'game-update',duration:240,easing:'ease-out'});
+  element.animate(keyframes,{id:'game-update',duration,easing:'ease-out'});
 }
 
 function recordResult(correct) {
@@ -41,6 +41,7 @@ for (const seconds of times) {
 const ticks=$('rail').querySelectorAll('.tick');
 const playButton=$('play');
 const playLabel=playButton.querySelector('.play-label');
+const playRipple=playButton.querySelector('.play-ripple');
 const playbackError=$('playback-error');
 const songCover=$('song-cover');
 songCover.onerror=()=>{songCover.hidden=true};
@@ -151,7 +152,15 @@ async function playAudio(){
   }
   finally{if(rev===version){loading=false;render()}}
 }
-playButton.onclick=playAudio;
+playButton.onclick=()=>{
+  if(!voice && !playButton.disabled){
+    animateUpdate(playRipple,[
+      {transform:'scale(.96)',opacity:.95},
+      {transform:'scale(1.48)',opacity:0},
+    ],650);
+  }
+  return playAudio();
+};
 function submit(value){closeSearch();
   if(!song||ended||loadingTracks)return;
   const extend=value===null && attempt<times.length-1;
@@ -167,7 +176,7 @@ function submit(value){closeSearch();
     ended=true;
     recordResult(correct);
     $('title').textContent=song.title;
-    animateUpdate($('title'),[{transform:'translateY(6px)',opacity:.4},{transform:'none',opacity:1}]);
+    animateUpdate($('title'),[{transform:'translateY(14px) scale(.96)',opacity:0},{transform:'none',opacity:1}],460);
     $('byline').textContent=(correct?'Correct!':'Out of guesses.')+(song.artist?' · '+song.artist:'');
     if(song.cover){
       songCover.src=song.cover;
@@ -177,8 +186,12 @@ function submit(value){closeSearch();
   else{attempt++;$('byline').textContent=value===null?'Skipped.':'Wrong guess. Try the '+times[attempt]+'s clip.'}render();
   animateUpdate($('byline'),[{transform:'translateY(4px)',opacity:.4},{transform:'none',opacity:1}]);
   if(!ended){
-    animateUpdate($('clip-length'),[{transform:'scale(.9)',opacity:.5},{transform:'none',opacity:1}]);
-    animateUpdate($('history').children[history.length-1],[{borderColor:'var(--accent)'},{borderColor:'var(--line)'}]);
+    animateUpdate($('clip-length'),[{transform:'scale(1.35)',opacity:.6},{transform:'none',opacity:1}],420);
+    animateUpdate($('rail'),[{boxShadow:'0 0 0 5px #d3f86a55'},{boxShadow:'none'}],520);
+    animateUpdate($('history').children[history.length-1],[
+      {backgroundColor:'#3b4827',borderColor:'var(--accent)',transform:'translateY(-4px)'},
+      {backgroundColor:'#1b1e18',borderColor:'var(--line)',transform:'none'},
+    ],520);
   }
   if(ended)void playAudio();
 }

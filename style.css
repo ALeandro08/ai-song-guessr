@@ -168,6 +168,7 @@ button:disabled { opacity: .5; cursor: default; }
 :focus-visible, .folder:focus-within { outline: 2px solid var(--accent); outline-offset: 3px; }
 
 #play {
+  position: relative;
   display: inline-grid;
   width: clamp(102px, 23vw, 126px);
   aspect-ratio: 1;
@@ -182,6 +183,15 @@ button:disabled { opacity: .5; cursor: default; }
   box-shadow: 0 0 40px #c6fa5730;
   font-size: 15px;
   font-weight: 750;
+}
+
+.play-ripple {
+  position: absolute;
+  inset: 0;
+  border: 3px solid var(--accent);
+  border-radius: inherit;
+  opacity: 0;
+  pointer-events: none;
 }
 
 #play:hover:not(:disabled) { background: #e1ff91; }
@@ -320,13 +330,17 @@ h2 { margin: 0 0 10px; font-size: 14px; font-weight: 650; }
   button:hover:not(:disabled), .folder:hover { transform: translateY(-2px); }
   button:active:not(:disabled), .folder:active { transform: scale(.97); }
   .tick, .tick::after, #flame { transition: background-color 200ms, color 200ms; }
-  #play[data-state="stop"] { animation: playing-glow 1.6s ease-in-out infinite alternate; }
+  #play[data-state="stop"] { animation: playing-glow .8s ease-in-out infinite alternate; }
   #play[data-state="loading"] .play-icon { animation: spin 850ms linear infinite; }
-  #song-cover:not([hidden]) { animation: cover-enter 320ms cubic-bezier(.2,.7,.3,1) both; }
+  #song-cover:not([hidden]) { animation: cover-enter 500ms ease-out both; }
   #results:not([hidden]) { animation: results-enter 130ms ease-out both; }
   @keyframes enter { from { opacity: 0; transform: translateY(6px); } }
   @keyframes spin { to { transform: rotate(1turn); } }
-  @keyframes playing-glow { to { box-shadow: 0 0 52px 5px #c6fa5750; } }
-  @keyframes cover-enter { from { opacity: 0; transform: translateY(8px) scale(.94); } }
+  @keyframes playing-glow { to { box-shadow: 0 0 72px 9px #c6fa5760; } }
+  @keyframes cover-enter {
+    from { opacity: 0; transform: translateY(18px) scale(.8) rotate(-6deg); }
+    65% { opacity: 1; transform: translateY(-2px) scale(1.045) rotate(1deg); }
+    to { transform: none; }
+  }
   @keyframes results-enter { from { opacity: 0; transform: translateY(5px); } }
 }
