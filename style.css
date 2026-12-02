@@ -3,6 +3,8 @@
   --paper: #f5f3e7;
   --muted: #b1b5a6;
   --accent: #d3f86a;
+  --win-accent: #69ef9f;
+  --loss-accent: #ff5b52;
   --line: #393e33;
   --surface: #20241c;
   --field: #191d17;
@@ -13,12 +15,21 @@
 [hidden] { display: none !important; }
 
 body {
+  --background-glow: #20261b;
   min-width: 0;
   min-height: 100vh;
   margin: 0;
-  background: radial-gradient(ellipse 600px 480px at 50% 210px, #20261b, #141611);
+  background: radial-gradient(ellipse 600px 480px at 50% 210px, var(--background-glow), #141611);
   color: var(--paper);
   font: 16px system-ui, sans-serif;
+}
+
+body:has(.controls[data-outcome="win"]) {
+  --background-glow: color-mix(in srgb, var(--win-accent) 18%, #141611);
+}
+
+body:has(.controls[data-outcome="loss"]) {
+  --background-glow: color-mix(in srgb, var(--loss-accent) 21%, #141611);
 }
 
 header {
@@ -61,8 +72,8 @@ main {
 }
 
 .controls { text-align: center; }
-.controls[data-outcome="win"] { --accent: #69ef9f; }
-.controls[data-outcome="loss"] { --accent: #ff5b52; }
+.controls[data-outcome="win"] { --accent: var(--win-accent); }
+.controls[data-outcome="loss"] { --accent: var(--loss-accent); }
 .controls[data-outcome] #byline { color: var(--accent); }
 .controls[data-outcome] #next {
   border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
