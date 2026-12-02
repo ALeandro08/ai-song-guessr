@@ -314,9 +314,19 @@ h2 { margin: 0 0 10px; font-size: 14px; font-weight: 650; }
 
 @media (prefers-reduced-motion: no-preference) {
   .controls { animation: enter 320ms ease-out both; }
-  button, .folder { transition: background-color 150ms, border-color 150ms, transform 150ms; }
+  button, .folder, input:not([type="range"], [type="file"]) {
+    transition: background-color 150ms, border-color 150ms, transform 150ms;
+  }
+  button:hover:not(:disabled), .folder:hover { transform: translateY(-2px); }
   button:active:not(:disabled), .folder:active { transform: scale(.97); }
+  .tick, .tick::after, #flame { transition: background-color 200ms, color 200ms; }
+  #play[data-state="stop"] { animation: playing-glow 1.6s ease-in-out infinite alternate; }
   #play[data-state="loading"] .play-icon { animation: spin 850ms linear infinite; }
+  #song-cover:not([hidden]) { animation: cover-enter 320ms cubic-bezier(.2,.7,.3,1) both; }
+  #results:not([hidden]) { animation: results-enter 130ms ease-out both; }
   @keyframes enter { from { opacity: 0; transform: translateY(6px); } }
   @keyframes spin { to { transform: rotate(1turn); } }
+  @keyframes playing-glow { to { box-shadow: 0 0 52px 5px #c6fa5750; } }
+  @keyframes cover-enter { from { opacity: 0; transform: translateY(8px) scale(.94); } }
+  @keyframes results-enter { from { opacity: 0; transform: translateY(5px); } }
 }

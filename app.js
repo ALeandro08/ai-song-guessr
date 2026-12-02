@@ -5,6 +5,16 @@ let pool=[],bag=[],song,attempt=0,history=[],number=0,ended=false,ctx,buffer,voi
 let frame, started, duration;
 let loadingTracks=false,randomMix=true;
 let streak=0, correctTotal=0, songTotal=0;
+const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
+
+function animateUpdate(element,keyframes){
+  if(reducedMotion.matches)return;
+  element.getAnimations().forEach(animation=>{
+    if(animation.id==='game-update')animation.cancel();
+  });
+  element.animate(keyframes,{id:'game-update',duration:240,easing:'ease-out'});
+}
+
 function recordResult(correct) {
   songTotal++;
   streak=correct?streak+1:0;
@@ -13,6 +23,12 @@ function recordResult(correct) {
   $('correct-total').textContent=correctTotal;
   $('song-total').textContent=songTotal;
   $('flame').dataset.heat=streak>=10?'blue':streak>=5?'red':streak>=3?'gold':streak?'orange':'cold';
+  animateUpdate($('song-total'),[{transform:'translateY(4px)',opacity:.5},{transform:'none',opacity:1}]);
+  if(correct){
+    for(const id of ['streak','correct-total','flame']){
+      animateUpdate($(id),[{transform:'scale(.85)'},{transform:'scale(1.18)',offset:.55},{transform:'none'}]);
+    }
+  }
 }
 for (const seconds of times) {
   const tick=document.createElement('i');
@@ -151,6 +167,7 @@ function submit(value){closeSearch();
     ended=true;
     recordResult(correct);
     $('title').textContent=song.title;
+    animateUpdate($('title'),[{transform:'translateY(6px)',opacity:.4},{transform:'none',opacity:1}]);
     $('byline').textContent=(correct?'Correct!':'Out of guesses.')+(song.artist?' · '+song.artist:'');
     if(song.cover){
       songCover.src=song.cover;
@@ -158,6 +175,11 @@ function submit(value){closeSearch();
     }
   }
   else{attempt++;$('byline').textContent=value===null?'Skipped.':'Wrong guess. Try the '+times[attempt]+'s clip.'}render();
+  animateUpdate($('byline'),[{transform:'translateY(4px)',opacity:.4},{transform:'none',opacity:1}]);
+  if(!ended){
+    animateUpdate($('clip-length'),[{transform:'scale(.9)',opacity:.5},{transform:'none',opacity:1}]);
+    animateUpdate($('history').children[history.length-1],[{borderColor:'var(--accent)'},{borderColor:'var(--line)'}]);
+  }
   if(ended)void playAudio();
 }
 $('guess').onsubmit=e=>{e.preventDefault();const value=$('answer').value.trim();submit(value||null)};
