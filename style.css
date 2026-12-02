@@ -62,7 +62,7 @@ main {
 
 .controls { text-align: center; }
 .controls[data-outcome="win"] { --accent: #69ef9f; }
-.controls[data-outcome="loss"] { --accent: #ff8188; }
+.controls[data-outcome="loss"] { --accent: #ff5b52; }
 .controls[data-outcome] #byline { color: var(--accent); }
 .controls[data-outcome] #next {
   border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
