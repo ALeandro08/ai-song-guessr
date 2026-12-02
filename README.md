@@ -5,3 +5,5 @@ Needledrop is a vibe-coded music guessing game. Start with a 0.1-second clip and
 Play the default Random mix, paste a Deezer playlist or artist link, or choose a folder of local audio files.
 
 Run `Play.cmd` on Windows, or run `node server.mjs` with Node.js 22+ and open [the local game](http://127.0.0.1:4173/).
+
+Run the game through the Node server. The Deezer track and preview routes depend on it.
