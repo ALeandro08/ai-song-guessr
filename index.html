@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en" data-type="software">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Guess the song in five clips, starting with a tenth of a second.">
+  <meta name="theme-color" content="#141611">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="gaming">
+  <title>Needledrop · Song Guessr</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <a class="skip-link" href="#game">Skip to game</a>
+    <span class="wordmark"><span class="wordmark-icon" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Needledrop</span>
+  </header>
+  <main id="game">
+    <section class="controls" aria-labelledby="title">
+      <small id="round">ROUND 01</small>
+      <h1 id="title">Guess the song.</h1>
+      <p id="byline" aria-live="polite">Listen to the clip and name the track.</p>
+      <div class="timeline">
+        <div class="timeline-heading"><span id="clip-label">Clip length</span><strong id="clip-length">0.1s</strong></div>
+        <div id="rail" role="progressbar" aria-label="Clip playback in seconds" aria-valuemin="0" aria-valuemax="15" aria-valuenow="0">
+          <div id="fill"></div>
+        </div>
+      </div>
+      <button id="play" type="button" aria-label="Play" disabled>
+        <span class="play-icon" aria-hidden="true"></span>
+        <span class="play-label">Play</span>
+      </button>
+      <p id="playback-error" role="status" hidden></p>
+      <form id="guess">
+        <div class="song-search">
+          <input id="answer" placeholder="Search a song or artist" aria-label="Search a song or artist" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="results" disabled>
+          <div id="results" role="listbox" aria-label="Matching songs" hidden></div>
+        </div>
+        <button id="action" disabled>Skip</button>
+      </form>
+      <button id="next" type="button" hidden>Next song</button>
+      <div class="volume-control">
+        <label for="volume">Volume</label>
+        <input id="volume" type="range" min="0" max="100" value="100" aria-valuetext="100%">
+        <output id="volume-value" for="volume" aria-hidden="true">100%</output>
+      </div>
+    </section>
+    <section class="history" aria-labelledby="history-heading">
+      <h2 id="history-heading">Guess history</h2>
+      <div id="history"></div>
+    </section>
+    <section class="score" aria-labelledby="score-heading">
+      <h2 id="score-heading">Score</h2>
+      <dl class="score-stats" aria-live="polite" aria-atomic="true">
+        <div class="score-streak"><dt><span id="flame" aria-hidden="true" data-heat="cold"></span>Current streak</dt><dd id="streak">0</dd></div>
+        <div><dt>Correct guesses</dt><dd id="correct-total">0</dd></div>
+        <div><dt>Songs played</dt><dd id="song-total">0</dd></div>
+      </dl>
+    </section>
+    <section class="source" aria-labelledby="source-heading">
+      <div class="source-heading"><h2 id="source-heading">Music source</h2><p id="status" role="status"></p></div>
+      <div class="source-options">
+        <button id="random" type="button" aria-pressed="true">Random mix</button>
+        <label class="folder">Choose folder<input id="folder" type="file" webkitdirectory multiple></label>
+      </div>
+      <form id="load">
+        <input id="link" placeholder="Deezer playlist or artist link" aria-label="Deezer playlist or artist link" autocomplete="off">
+        <button>Load link</button>
+      </form>
+    </section>
+  </main>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
