@@ -26,6 +26,8 @@ const ticks=$('rail').querySelectorAll('.tick');
 const playButton=$('play');
 const playLabel=playButton.querySelector('.play-label');
 const playbackError=$('playback-error');
+const songCover=$('song-cover');
+songCover.onerror=()=>{songCover.hidden=true};
 function previewLength(){
   return song.file ? Math.min(30,buffer.duration) : buffer.duration;
 }
@@ -68,6 +70,8 @@ function round(){closeSearch();
   song=bag.pop();attempt=0;history=[];ended=false;number++;$('answer').value='';
   playbackError.hidden=true;
   playbackError.textContent='';
+  songCover.hidden=true;
+  songCover.removeAttribute('src');
   $('title').textContent='Guess the song.';$('byline').textContent='Listen to the clip and name the track.';$('status').textContent=sourceName;progress(0);render();
 }
 function install(name,tracks,isRandom=false){if(!tracks.length)throw Error('No playable tracks found. Try another source.');randomMix=isRandom;sourceName=name+' · '+tracks.length+' tracks';pool=tracks;bag=[];number=0;round()}
@@ -143,7 +147,16 @@ function submit(value){closeSearch();
   }
   const correct=value!==null&&[song.title,song.short].filter(Boolean).some(t=>normalize(t)===normalize(value));
   history.push(value===null?'Skipped':value);$('answer').value='';
-  if(correct||attempt===4){ended=true;recordResult(correct);$('title').textContent=song.title;$('byline').textContent=(correct?'Correct!':'Out of guesses.')+(song.artist?' · '+song.artist:'')}
+  if(correct||attempt===4){
+    ended=true;
+    recordResult(correct);
+    $('title').textContent=song.title;
+    $('byline').textContent=(correct?'Correct!':'Out of guesses.')+(song.artist?' · '+song.artist:'');
+    if(song.cover){
+      songCover.src=song.cover;
+      songCover.hidden=false;
+    }
+  }
   else{attempt++;$('byline').textContent=value===null?'Skipped.':'Wrong guess. Try the '+times[attempt]+'s clip.'}render();
   if(ended)void playAudio();
 }

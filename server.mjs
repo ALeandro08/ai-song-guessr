@@ -41,7 +41,8 @@ http.createServer(async(req,res)=>{
       const addTracks=items=>{
         for(const t of items) if(t.preview && new URL(t.preview).hostname.endsWith('.dzcdn.net')){
           clips.set(String(t.id),t.preview);
-          tracks.set(t.id,{title:t.title,short:t.title_short,artist:t.artist.name,url:'/clip/'+t.id,contributors:t.contributors});
+          const cover=t.album?.cover_medium || t.album?.cover;
+          tracks.set(t.id,{title:t.title,short:t.title_short,artist:t.artist.name,url:'/clip/'+t.id,contributors:t.contributors,cover});
         }
       };
       let name='Random mix';

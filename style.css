@@ -85,6 +85,13 @@ h1 {
   overflow-wrap: anywhere;
 }
 
+#song-cover {
+  display: block;
+  margin: 18px auto 0;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
 .timeline { margin: 26px 0 28px; text-align: left; }
 
 .timeline-heading {
