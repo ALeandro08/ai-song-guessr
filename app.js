@@ -41,7 +41,6 @@ for (const seconds of times) {
 const ticks=$('rail').querySelectorAll('.tick');
 const playButton=$('play');
 const playLabel=playButton.querySelector('.play-label');
-const playRipple=playButton.querySelector('.play-ripple');
 const playbackError=$('playback-error');
 const songCover=$('song-cover');
 songCover.onerror=()=>{songCover.hidden=true};
@@ -152,15 +151,7 @@ async function playAudio(){
   }
   finally{if(rev===version){loading=false;render()}}
 }
-playButton.onclick=()=>{
-  if(!voice && !playButton.disabled){
-    animateUpdate(playRipple,[
-      {transform:'scale(.96)',opacity:.95},
-      {transform:'scale(1.48)',opacity:0},
-    ],650);
-  }
-  return playAudio();
-};
+playButton.onclick=playAudio;
 function submit(value){closeSearch();
   if(!song||ended||loadingTracks)return;
   const extend=value===null && attempt<times.length-1;

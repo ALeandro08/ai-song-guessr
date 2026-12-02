@@ -168,7 +168,6 @@ button:disabled { opacity: .5; cursor: default; }
 :focus-visible, .folder:focus-within { outline: 2px solid var(--accent); outline-offset: 3px; }
 
 #play {
-  position: relative;
   display: inline-grid;
   width: clamp(102px, 23vw, 126px);
   aspect-ratio: 1;
@@ -183,15 +182,6 @@ button:disabled { opacity: .5; cursor: default; }
   box-shadow: 0 0 40px #c6fa5730;
   font-size: 15px;
   font-weight: 750;
-}
-
-.play-ripple {
-  position: absolute;
-  inset: 0;
-  border: 3px solid var(--accent);
-  border-radius: inherit;
-  opacity: 0;
-  pointer-events: none;
 }
 
 #play:hover:not(:disabled) { background: #e1ff91; }
