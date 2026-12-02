@@ -40,6 +40,7 @@ for (const seconds of times) {
 }
 const ticks=$('rail').querySelectorAll('.tick');
 const playButton=$('play');
+const controls=playButton.closest('.controls');
 const playLabel=playButton.querySelector('.play-label');
 const playbackError=$('playback-error');
 const songCover=$('song-cover');
@@ -84,6 +85,7 @@ function round(){closeSearch();
   stop();version++;buffer=null;loading=false;
   if(!bag.length){bag=[...pool];for(let i=bag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]]}if(bag.length>1&&bag.at(-1)===song)[bag[0],bag[bag.length-1]]=[bag.at(-1),bag[0]]}
   song=bag.pop();attempt=0;history=[];ended=false;number++;$('answer').value='';
+  delete controls.dataset.outcome;
   playbackError.hidden=true;
   playbackError.textContent='';
   songCover.hidden=true;
@@ -165,6 +167,7 @@ function submit(value){closeSearch();
   history.push(value===null?'Skipped':value);$('answer').value='';
   if(correct||attempt===4){
     ended=true;
+    controls.dataset.outcome=correct?'win':'loss';
     recordResult(correct);
     $('title').textContent=song.title;
     animateUpdate($('title'),[{transform:'translateY(14px) scale(.96)',opacity:0},{transform:'none',opacity:1}],460);
