@@ -29,11 +29,26 @@ async function artistCredits(id, track) {
 }
 http.createServer(async(req,res)=>{
   try {
-    const path = new URL(req.url,'http://localhost').pathname;
+    const {pathname:path,searchParams} = new URL(req.url,'http://localhost');
     if (Object.hasOwn(files,path)) {
       const mime = path==='/'?'text/html':path.endsWith('.js')?'text/javascript':'text/css';
       res.writeHead(200,{'Content-Type':mime+'; charset=utf-8'});
       res.end(await readFile(new URL(files[path],import.meta.url))); return;
+    }
+    if(path==='/search'){
+      const query=searchParams.get('q')?.trim();
+      if(!query || query.length>160)return res.writeHead(400).end();
+      const url=new URL('https://api.deezer.com/search');
+      url.searchParams.set('q',query);
+      url.searchParams.set('limit','30');
+      const response=await fetch(url,{signal:AbortSignal.timeout(3500)});
+      if(!response.ok)throw Error('Deezer search unavailable.');
+      const {data}=await response.json();
+      if(!Array.isArray(data))throw Error('Deezer search unavailable.');
+      const tracks=data.filter(t=>t.title && t.artist?.name)
+        .map(t=>({title:t.title,artist:t.artist.name}));
+      res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify(tracks));
+      return;
     }
     const source = path.match(/^\/source\/(playlist|artist)\/(\d+)$/);
     if(source || path==='/source/random') {

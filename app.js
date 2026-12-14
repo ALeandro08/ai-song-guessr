@@ -70,9 +70,9 @@ function render(){
   $('clip-length').textContent=ended?(buffer?Math.round(previewLength())+'s':''):times[attempt]+'s';
   ticks.forEach((tick,index)=>tick.classList.toggle('current',index===attempt));
   updateAction();
-  $('history').replaceChildren(...times.map((s,i)=>{const el=document.createElement('div'),label=document.createElement('small');label.textContent='GUESS '+(i+1);el.append(label,history[i]||'—');return el}));
+  $('history').replaceChildren(...times.map((s,i)=>{const el=document.createElement('div'),label=document.createElement('small');label.textContent='GUESS '+(i+1);el.append(label,history[i]||'-');return el}));
   playButton.dataset.state=voice?'stop':loading||loadingTracks?'loading':'play';
-  playLabel.textContent=voice?'Stop':loading||loadingTracks?'Loading…':'Play';
+  playLabel.textContent=voice?'Stop':loading||loadingTracks?'Loading.':'Play';
   playButton.setAttribute('aria-label',voice?'Stop':loadingTracks?'Loading tracks':loading?'Loading clip':'Play');
   playButton.disabled=!voice&&(!song||loading||loadingTracks);
   $('guess').hidden=ended;
@@ -84,7 +84,7 @@ function render(){
 function round(){closeSearch();
   stop();version++;buffer=null;loading=false;
   if(!bag.length){bag=[...pool];for(let i=bag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]]}if(bag.length>1&&bag.at(-1)===song)[bag[0],bag[bag.length-1]]=[bag.at(-1),bag[0]]}
-  song=bag.pop();attempt=0;history=[];ended=false;number++;$('answer').value='';
+  song=bag.pop();attempt=0;history=[];ended=false;number++;$('answer').value='';selectedTrack=null;
   delete controls.dataset.outcome;
   playbackError.hidden=true;
   playbackError.textContent='';
@@ -92,7 +92,7 @@ function round(){closeSearch();
   songCover.removeAttribute('src');
   $('title').textContent='Guess the song.';$('byline').textContent='Listen to the clip and name the track.';$('status').textContent=sourceName;progress(0);render();
 }
-function install(name,tracks,isRandom=false){if(!tracks.length)throw Error('No playable tracks found. Try another source.');randomMix=isRandom;sourceName=name+' · '+tracks.length+' tracks';pool=tracks;bag=[];number=0;round()}
+function install(name,tracks,isRandom=false){if(!tracks.length)throw Error('No playable tracks found. Try another source.');randomMix=isRandom;sourceName=name+' � '+tracks.length+' tracks';pool=tracks;bag=[];number=0;round()}
 async function load(link){
   const id=++loadId;
   loadingTracks=true;
@@ -106,7 +106,7 @@ async function load(link){
       if(!['deezer.com','www.deezer.com'].includes(url.hostname)||!match)throw Error('Paste a full deezer.com playlist or artist URL.');
       endpoint='/source/'+match[1]+'/'+match[2];
     }
-    $('status').textContent=link===null?'Loading a random mix…':'Loading Deezer tracks…';
+    $('status').textContent=link===null?'Loading a random mix.':'Loading Deezer tracks.';
     const r=await fetch(endpoint);if(!r.ok)throw Error(await r.text());
     const data=await r.json();if(id===loadId)install(data.name,data.tracks,link===null)
   }catch(e){if(id===loadId)$('status').textContent=e.message+' Choose a folder or try another link.'}
@@ -154,7 +154,7 @@ async function playAudio(){
   finally{if(rev===version){loading=false;render()}}
 }
 playButton.onclick=playAudio;
-function submit(value){closeSearch();
+function submit(value,track=null){closeSearch();
   if(!song||ended||loadingTracks)return;
   const extend=value===null && attempt<times.length-1;
   if(extend && voice){
@@ -163,15 +163,16 @@ function submit(value){closeSearch();
   }else if(!extend || !loading){
     stop();version++;loading=false;
   }
-  const correct=value!==null&&[song.title,song.short].filter(Boolean).some(t=>normalize(t)===normalize(value));
-  history.push(value===null?'Skipped':value);$('answer').value='';
+  const artistMatches=!track||track===song||primaryArtist(track)===primaryArtist(song);
+  const correct=artistMatches&&value!==null&&[song.title,song.short].filter(Boolean).some(t=>normalize(t)===normalize(value));
+  history.push(value===null?'Skipped':track?.artist?value+' � '+track.artist:value);$('answer').value='';selectedTrack=null;
   if(correct||attempt===4){
     ended=true;
     controls.dataset.outcome=correct?'win':'loss';
     recordResult(correct);
     $('title').textContent=song.title;
     animateUpdate($('title'),[{transform:'translateY(14px) scale(.96)',opacity:0},{transform:'none',opacity:1}],460);
-    $('byline').textContent=(correct?'Correct!':'Out of guesses.')+(song.artist?' · '+song.artist:'');
+    $('byline').textContent=(correct?'Correct!':'Out of guesses.')+(song.artist?' � '+song.artist:'');
     if(song.cover){
       songCover.src=song.cover;
       songCover.hidden=false;
@@ -189,10 +190,15 @@ function submit(value){closeSearch();
   }
   if(ended)void playAudio();
 }
-$('guess').onsubmit=e=>{e.preventDefault();const value=$('answer').value.trim();submit(value||null)};
+$('guess').onsubmit=e=>{e.preventDefault();const value=$('answer').value.trim();submit(value||null,selectedTrack)};
 const answer=$('answer'), results=$('results');
-let matches=[], highlighted=-1;
+let matches=[], highlighted=-1, selectedTrack=null, searchTimer, searchRequest;
+const primaryArtist=track=>normalize(track.artists?.[0]||track.artist||'');
+const suggestionKey=track=>normalize(track.title)+'|'+primaryArtist(track);
 function closeSearch(){
+  clearTimeout(searchTimer);
+  searchRequest?.abort();
+  searchRequest=null;
   results.hidden=true;
   highlighted=-1;
   answer.setAttribute('aria-expanded','false');
@@ -214,9 +220,32 @@ function matchRank(text,query){
 function search(){
   closeSearch();
   updateAction();
-  const query=normalize(answer.value);
+  const input=answer.value.trim();
+  const query=normalize(input);
   if(!query||ended||loadingTracks)return;
-  matches=pool.map(track=>{
+  if(query.length<2||input.length>160){
+    showMatches(query,[]);
+    return;
+  }
+  const request=new AbortController();
+  searchRequest=request;
+  searchTimer=setTimeout(async()=>{
+    let catalog=[];
+    try{
+      const response=await fetch('/search?'+new URLSearchParams({q:input}),{signal:request.signal});
+      if(response.ok)catalog=await response.json();
+    }catch{
+      // Keep playlist and local-folder guesses available when Deezer fails.
+    }
+    if(searchRequest!==request)return;
+    searchRequest=null;
+    showMatches(query,catalog);
+  },250);
+}
+function showMatches(query,catalog){
+  const candidates=new Map();
+  for(const track of [...catalog,...pool])candidates.set(suggestionKey(track),track);
+  matches=[...candidates.values()].map(track=>{
     const title=normalize(track.title),artist=normalize(track.artist||'');
     const artistScores=(track.artists||[]).flatMap(name=>{
       const credit=normalize(name);
@@ -224,7 +253,9 @@ function search(){
     });
     const score=Math.min(matchRank(title,query),matchRank(artist,query)+0.5,matchRank(artist+title,query)+2,matchRank(title+artist,query)+2,...artistScores);
     return {track,score};
-  }).filter(hit=>Number.isFinite(hit.score)).sort((a,b)=>a.score-b.score).slice(0,30);
+  }).filter(hit=>Number.isFinite(hit.score)).sort((a,b)=>
+    a.score-b.score||a.track.title.localeCompare(b.track.title)||a.track.artist.localeCompare(b.track.artist)
+  ).slice(0,30);
   results.replaceChildren();
   for(const [i,{track}] of matches.entries()){
     const row=document.createElement('div'),title=document.createElement('strong'),artist=document.createElement('span');
@@ -239,16 +270,17 @@ function search(){
   answer.setAttribute('aria-expanded','true');
 }
 function choose(i){
-  answer.value=matches[i].track.title;
+  selectedTrack=matches[i].track;
+  answer.value=selectedTrack.title;
   answer.focus();closeSearch();updateAction();
 }
-answer.oninput=search;
+answer.oninput=()=>{selectedTrack=null;search()};
 answer.onfocus=search;
 answer.onblur=closeSearch;
 answer.onkeydown=e=>{
   if(e.key==='Escape'){closeSearch();return}
   if(e.key==='ArrowDown'||e.key==='ArrowUp'){
-    if(results.hidden)search();
+    if(results.hidden&&!searchRequest)search();
     if(results.hidden||!matches.length)return;
     e.preventDefault();
     if(highlighted>=0)results.children[highlighted].setAttribute('aria-selected','false');
