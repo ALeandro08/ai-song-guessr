@@ -15,14 +15,25 @@ function animateUpdate(element,keyframes,duration=240){
   element.animate(keyframes,{id:'game-update',duration,easing:'ease-out'});
 }
 
-function recordResult(correct) {
-  songTotal++;
-  streak=correct?streak+1:0;
-  correctTotal+=Number(correct);
+function renderScore() {
   $('streak').textContent=streak;
   $('correct-total').textContent=correctTotal;
   $('song-total').textContent=songTotal;
   $('flame').dataset.heat=streak>=10?'blue':streak>=5?'red':streak>=3?'gold':streak?'orange':'cold';
+}
+
+$('reset-score').onclick=()=>{
+  streak=0;
+  correctTotal=0;
+  songTotal=0;
+  renderScore();
+};
+
+function recordResult(correct) {
+  songTotal++;
+  streak=correct?streak+1:0;
+  correctTotal+=Number(correct);
+  renderScore();
   animateUpdate($('song-total'),[{transform:'translateY(4px)',opacity:.5},{transform:'none',opacity:1}]);
   if(correct){
     for(const id of ['streak','correct-total','flame']){
@@ -190,10 +201,15 @@ function submit(value,track=null){closeSearch();
   }
   if(ended)void playAudio();
 }
-$('guess').onsubmit=e=>{e.preventDefault();const value=$('answer').value.trim();submit(value||null,selectedTrack)};
+$('guess').onsubmit=e=>{
+  e.preventDefault();
+  const value=selectedTrack?.title??$('answer').value.trim();
+  submit(value||null,selectedTrack);
+};
 const answer=$('answer'), results=$('results');
 let matches=[], highlighted=-1, selectedTrack=null, searchTimer, searchRequest;
 const primaryArtist=track=>normalize(track.artists?.[0]||track.artist||'');
+const suggestionArtist=track=>track.artist||'Local file';
 const suggestionKey=track=>normalize(track.title)+'|'+primaryArtist(track);
 function closeSearch(){
   clearTimeout(searchTimer);
@@ -220,7 +236,7 @@ function matchRank(text,query){
 function search(){
   closeSearch();
   updateAction();
-  const input=answer.value.trim();
+  const input=selectedTrack?.title??answer.value.trim();
   const query=normalize(input);
   if(!query||ended||loadingTracks)return;
   if(query.length<2||input.length>160){
@@ -260,7 +276,7 @@ function showMatches(query,catalog){
   for(const [i,{track}] of matches.entries()){
     const row=document.createElement('div'),title=document.createElement('strong'),artist=document.createElement('span');
     row.id='match-'+i;row.setAttribute('role','option');
-    title.textContent=track.title;artist.textContent=track.artist||'Local file';
+    title.textContent=track.title;artist.textContent=suggestionArtist(track);
     row.append(title,artist);results.append(row);
     row.onmousedown=e=>e.preventDefault();
     row.onclick=()=>choose(i);
@@ -271,7 +287,7 @@ function showMatches(query,catalog){
 }
 function choose(i){
   selectedTrack=matches[i].track;
-  answer.value=selectedTrack.title;
+  answer.value=selectedTrack.title+' � '+suggestionArtist(selectedTrack);
   answer.focus();closeSearch();updateAction();
 }
 answer.oninput=()=>{selectedTrack=null;search()};

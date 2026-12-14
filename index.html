@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#17121e">
   <meta name="page-type" content="software">
   <meta name="site-kind" content="gaming">
-  <title>Needledrop · Song Guessr</title>
+  <title>Needledrop � Song Guessr</title>
   <link rel="stylesheet" href="./style.css?v=7">
 </head>
 <body>
@@ -51,7 +51,10 @@
       <div id="history"></div>
     </section>
     <section class="score" aria-labelledby="score-heading">
-      <h2 id="score-heading">Score</h2>
+      <div class="score-heading">
+        <h2 id="score-heading">Score</h2>
+        <button type="button" id="reset-score">Reset score</button>
+      </div>
       <dl class="score-stats" aria-live="polite" aria-atomic="true">
         <div class="score-streak"><dt><span id="flame" aria-hidden="true" data-heat="cold"></span>Current streak</dt><dd id="streak">0</dd></div>
         <div><dt>Correct guesses</dt><dd id="correct-total">0</dd></div>
